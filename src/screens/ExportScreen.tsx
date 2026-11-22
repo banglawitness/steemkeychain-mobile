@@ -1,20 +1,83 @@
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View} from 'react-native';
 import {File, Paths} from 'expo-file-system';
 import QRCode from 'react-qr-code';
 import {useVault} from '../auth/VaultContext';
+import PinPad from '../components/PinPad';
 import {buildAccountQrPages, encodeAccountQrPage, AccountQrPage} from '../crypto/accountQr';
 import {encryptKeychainExport} from '../crypto/keychainExport';
+import {biometricEnabled} from '../storage/vault';
 import {Palette, useColors, useThemedStyles} from '../theme';
 import {StoredAccount} from '../types';
 
 export default function ExportScreen() {
   const styles = useThemedStyles(makeStyles);
-  const {accounts} = useVault();
-  const pages = useMemo(() => buildAccountQrPages(accounts), [accounts]);
+  const {accounts, unlockWithPin, unlockWithBiometric} = useVault();
+  const [allowed, setAllowed] = useState(false);
+  const [pin, setPin] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [fingerprintOn, setFingerprintOn] = useState(false);
+  const pages = useMemo(() => (allowed ? buildAccountQrPages(accounts) : []), [accounts, allowed]);
   const [mode, setMode] = useState<'choose' | 'qr' | 'kc'>('choose');
   const exportable = pages.flatMap(page => page.data).filter(account => Object.keys(account.keys).length > 0);
   const hasKeys = exportable.length > 0;
+
+  useEffect(() => {
+    let cancel = false;
+    biometricEnabled()
+      .then(on => {
+        if (cancel) return;
+        setFingerprintOn(on);
+        if (!on) return;
+        return unlockWithBiometric().then(() => {
+          if (!cancel) setAllowed(true);
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancel = true;
+    };
+  }, [unlockWithBiometric]);
+
+  useEffect(() => {
+    if (allowed || pin.length < 4) return;
+    let cancel = false;
+    unlockWithPin(pin)
+      .then(() => {
+        if (!cancel) setAllowed(true);
+      })
+      .catch(cause => {
+        if (cancel) return;
+        setAuthError(cause instanceof Error ? cause.message : 'Wrong PIN.');
+        setPin('');
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [allowed, pin, unlockWithPin]);
+
+  const askFingerprint = () => {
+    setAuthError('');
+    unlockWithBiometric()
+      .then(() => setAllowed(true))
+      .catch(cause => setAuthError(cause instanceof Error ? cause.message : 'Fingerprint was cancelled.'));
+  };
+
+  if (!allowed) {
+    return (
+      <View style={[styles.screen, styles.choose]}>
+        <Text style={styles.choiceTitle}>Confirm to export</Text>
+        <Text style={styles.lead}>Use your fingerprint or PIN. The export menu stays closed until one of them succeeds.</Text>
+        {fingerprintOn ? (
+          <Pressable style={styles.choice} onPress={askFingerprint}>
+            <Text style={styles.choiceTitle}>Use fingerprint</Text>
+          </Pressable>
+        ) : null}
+        <PinPad value={pin} onChange={setPin} />
+        {authError ? <Text style={styles.warning}>{authError}</Text> : null}
+      </View>
+    );
+  }
 
   if (accounts.length === 0) {
     return (
@@ -250,7 +313,7 @@ function makeStyles(c: Palette) {
   },
   choice: {
     backgroundColor: c.card,
-    borderRadius: 16,
+    borderRadius: 8,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: c.line,
     paddingHorizontal: 14,
@@ -271,7 +334,7 @@ function makeStyles(c: Palette) {
   input: {
     backgroundColor: c.card,
     color: c.text,
-    borderRadius: 12,
+    borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 12,
     fontSize: 15,
@@ -295,7 +358,7 @@ function makeStyles(c: Palette) {
   qrCard: {
     alignSelf: 'center',
     backgroundColor: '#ffffff',
-    borderRadius: 16,
+    borderRadius: 8,
     padding: 16,
   },
   row: {
@@ -343,7 +406,7 @@ function makeStyles(c: Palette) {
     flex: 1,
     borderColor: c.line,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 8,
     paddingVertical: 14,
     alignItems: 'center',
   },
@@ -353,7 +416,7 @@ function makeStyles(c: Palette) {
   },
   primary: {
     backgroundColor: c.accent,
-    borderRadius: 12,
+    borderRadius: 8,
     paddingVertical: 14,
     alignItems: 'center',
     marginTop: 8,

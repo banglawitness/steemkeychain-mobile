@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {StyleSheet, Switch, Text, View} from 'react-native';
+import {Image, StyleSheet, Switch, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useVault} from '../auth/VaultContext';
 import PinPad from '../components/PinPad';
@@ -47,7 +47,7 @@ export default function SetupScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <Text style={styles.title}>Steem Keychain</Text>
+      <Image source={require('../../assets/steem-keychain-logo.png')} style={styles.logo} resizeMode="contain" />
       <Text style={styles.subtitle}>
         {step === 'create' ? 'Create a 4-digit PIN' : 'Enter the same PIN again'}
       </Text>
@@ -71,12 +71,7 @@ function makeStyles(c: Palette) {
     padding: 24,
     justifyContent: 'center',
   },
-  title: {
-    color: c.text,
-    fontSize: 24,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
+  logo: {width: 96, height: 96, alignSelf: 'center', marginBottom: 8},
   subtitle: {
     color: c.muted,
     textAlign: 'center',
@@ -88,7 +83,7 @@ function makeStyles(c: Palette) {
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: c.card,
-    borderRadius: 12,
+    borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 12,
     marginBottom: 24,

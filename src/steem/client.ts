@@ -140,6 +140,79 @@ export async function steemCall<T>(method: string, args: unknown[]): Promise<T> 
   });
 }
 
+const RC_REGEN_SECONDS = 432000n;
+const BLOCK_INTERVAL = 3n;
+const CLAIM_CAP = 2000n;
+
+type RcCurve = {coeff_a: string; coeff_b: string | number; shift: number};
+type RcResource = {price_curve_params: RcCurve; resource_dynamics_params: {resource_unit: number}};
+
+function asRc(value: string | number | bigint): bigint {
+  return BigInt(String(value).split('.')[0] || '0');
+}
+
+function vestsRaw(value: string): bigint {
+  const [whole, frac = ''] = value.split(' ')[0].split('.');
+  return BigInt((whole || '0') + (frac + '000000').slice(0, 6));
+}
+
+function grownRc(current: bigint, max: bigint, lastUpdate: number): bigint {
+  if (max <= 0n) return 0n;
+  const now = BigInt(Math.floor(Date.now() / 1000));
+  const last = BigInt(Math.max(0, Math.floor(lastUpdate)));
+  const delta = now > last ? now - last : 0n;
+  const next = current + (delta * max) / RC_REGEN_SECONDS;
+  if (next > max) return max;
+  return next > 0n ? next : 0n;
+}
+
+function resourceCost(regen: bigint, curve: RcCurve, pool: bigint, count: bigint): bigint {
+  if (count <= 0n || regen <= 0n) return 0n;
+  let num = regen * asRc(curve.coeff_a);
+  num >>= BigInt(curve.shift);
+  num += 1n;
+  num *= count;
+  const denom = asRc(curve.coeff_b) + (pool > 0n ? pool : 0n);
+  return num / denom + 1n;
+}
+
+/** How many discounted accounts 70% of this account's RC can claim right now. */
+export async function claimAccountCount(username: string): Promise<number> {
+  const found = await steemSend<{rc_accounts?: {max_rc: string | number; rc_manabar: {current_mana: string | number; last_update_time: number}}[]}>('rc_api', 'find_rc_accounts', {accounts: [username]});
+  const row = found?.rc_accounts?.[0];
+  if (!row?.rc_manabar) return 0;
+  const props = await steemSend<{total_vesting_shares: string}>('condenser_api', 'get_dynamic_global_properties', []);
+  const regen = vestsRaw(props.total_vesting_shares) / (RC_REGEN_SECONDS / BLOCK_INTERVAL);
+  const budget = (grownRc(asRc(row.rc_manabar.current_mana), asRc(row.max_rc), row.rc_manabar.last_update_time) * 70n) / 100n;
+  const params = await steemSend<{resource_params: Record<string, RcResource>; size_info: {resource_execution_time: {claim_account_operation_exec_time: number}; resource_state_bytes: {transaction_object_base_size: number; transaction_object_byte_size: number}}}>('rc_api', 'get_resource_params', {});
+  const pools = await steemSend<{resource_pool: Record<string, {pool: string | number}>}>('rc_api', 'get_resource_pool', {});
+  const names = ['resource_history_bytes', 'resource_new_accounts', 'resource_state_bytes', 'resource_execution_time'] as const;
+  const execTime = BigInt(params.size_info.resource_execution_time.claim_account_operation_exec_time);
+  const stateBase = BigInt(params.size_info.resource_state_bytes.transaction_object_base_size);
+  const statePerByte = BigInt(params.size_info.resource_state_bytes.transaction_object_byte_size);
+  const costOf = (ops: bigint) => {
+    const bytes = 90n + 48n * ops;
+    const counts: Record<string, bigint> = {
+      resource_history_bytes: bytes,
+      resource_new_accounts: ops,
+      resource_state_bytes: stateBase + statePerByte * bytes,
+      resource_execution_time: execTime * ops,
+    };
+    return names.reduce((sum, name) => {
+      const resource = params.resource_params[name];
+      const pool = asRc(pools.resource_pool[name]?.pool ?? 0);
+      const usage = counts[name] * BigInt(resource.resource_dynamics_params.resource_unit);
+      return sum + resourceCost(regen, resource.price_curve_params, pool, usage);
+    }, 0n);
+  };
+  const one = costOf(1n);
+  if (one <= 0n || budget < one) return 0;
+  let count = budget / one;
+  if (count > CLAIM_CAP) count = CLAIM_CAP;
+  while (count > 0n && costOf(count) > budget) count -= 1n;
+  return Number(count);
+}
+
 function steemSend<T>(api: string, method: string, params: unknown): Promise<T> {
   return applySavedRpc().then(() => new Promise((resolve, reject) => {
     steem.api.send(api, {method, params}, (error: unknown, result: T) => {
@@ -280,10 +353,20 @@ export async function loadHistory(username: string, from = -1, limit = 100): Pro
       timestamp: entry.timestamp,
       text: describeHistory(username, type, payload),
       direction: directionOf(username, type, payload),
+      fields: historyFields(payload),
     });
   }
   rows.reverse();
   return {rows, oldest};
+}
+
+function historyFields(payload: Record<string, unknown>): HistoryRow['fields'] {
+  return Object.entries(payload).flatMap(([label, value]) => {
+    if (value == null || value === '') return [];
+    const text = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value);
+    if (!text) return [];
+    return [{label: label.split('_').join(' '), value: text}];
+  });
 }
 
 function directionOf(username: string, type: string, payload: Record<string, unknown>): HistoryRow['direction'] {

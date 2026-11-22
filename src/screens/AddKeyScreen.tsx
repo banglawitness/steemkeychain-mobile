@@ -25,7 +25,7 @@ export default function AddKeyScreen({required = false}: {required?: boolean}) {
     try {
       const account = await accountFromSecret(username, secret);
       await saveAccount(account);
-      navigation.reset({index: 0, routes: [{name: 'Wallet'}]});
+      navigation.reset({index: 0, routes: [{name: 'Home'}]});
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not add that account.');
     } finally {
@@ -82,10 +82,10 @@ function makeStyles(c: Palette) {
   screen: {flex: 1, backgroundColor: c.background, padding: 14},
   title: {color: c.text, fontSize: 22, fontWeight: '700', marginBottom: 8, marginTop: 12},
   lead: {color: c.muted, lineHeight: 22, marginBottom: 16},
-  input: {backgroundColor: c.card, color: c.text, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8, fontSize: 15},
-  primary: {backgroundColor: c.accent, borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 4},
+  input: {backgroundColor: c.card, color: c.text, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 8, fontSize: 15},
+  primary: {backgroundColor: c.accent, borderRadius: 8, paddingVertical: 12, alignItems: 'center', marginTop: 4},
   primaryText: {color: c.onAccent, fontWeight: '700', fontSize: 15},
-  secondary: {borderColor: c.line, borderWidth: 1, borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 8},
+  secondary: {borderColor: c.line, borderWidth: 1, borderRadius: 8, paddingVertical: 12, alignItems: 'center', marginTop: 8},
   secondaryText: {color: c.text, fontWeight: '700', fontSize: 15},
   error: {color: c.danger, textAlign: 'center', marginTop: 12},
 });

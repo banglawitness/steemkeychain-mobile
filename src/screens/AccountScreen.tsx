@@ -103,7 +103,7 @@ export default function AccountScreen() {
     try {
       const last = accounts.length === 1;
       await forgetAccount(account.name);
-      navigation.reset({index: 0, routes: [{name: last ? 'AddKey' : 'Wallet'}]});
+      navigation.reset({index: 0, routes: [{name: last ? 'AddKey' : 'Home'}]});
     } catch (cause) {
       setError(failureMessage(cause));
       setBusy(false);
@@ -223,7 +223,7 @@ function makeStyles(c: Palette) {
   screen: {flex: 1, backgroundColor: c.background, padding: 14},
   name: {color: c.text, fontSize: 22, fontWeight: '700', flexShrink: 1},
   identity: {flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10},
-  row: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: c.card, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 6, gap: 8},
+  row: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: c.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 6, gap: 8},
   keyLabel: {color: c.text, flex: 1, fontSize: 15},
   actions: {flexDirection: 'row', gap: 6},
   showButton: {backgroundColor: c.accentSoft, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7},
@@ -232,19 +232,19 @@ function makeStyles(c: Palette) {
   removeText: {color: c.danger, fontWeight: '800', fontSize: 13},
   note: {color: c.muted, flex: 1, lineHeight: 20},
   authCover: {...StyleSheet.absoluteFill, backgroundColor: 'rgba(5,8,14,0.72)', justifyContent: 'center', padding: 16, zIndex: 20},
-  authCard: {backgroundColor: c.card, borderRadius: 16, padding: 16},
+  authCard: {backgroundColor: c.card, borderRadius: 8, padding: 16},
   authTitle: {color: c.text, fontSize: 18, fontWeight: '800', textAlign: 'center', marginBottom: 8},
   authHint: {color: c.muted, textAlign: 'center', lineHeight: 20, marginBottom: 8},
   secret: {color: c.text, fontSize: 13, lineHeight: 20, marginBottom: 12},
   cancel: {alignItems: 'center', paddingVertical: 12},
   cancelText: {color: c.muted, fontWeight: '700'},
-  primary: {backgroundColor: c.accent, borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 6},
+  primary: {backgroundColor: c.accent, borderRadius: 8, paddingVertical: 12, alignItems: 'center', marginTop: 6},
   primaryText: {color: c.onAccent, fontWeight: '700', fontSize: 16},
   section: {color: c.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginTop: 28, marginBottom: 10},
   check: {flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12},
   box: {width: 20, height: 20, borderRadius: 6, borderWidth: 1, borderColor: c.line, backgroundColor: c.card},
   boxOn: {backgroundColor: c.accent, borderColor: c.accent},
-  dangerButton: {backgroundColor: c.danger, borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 6},
+  dangerButton: {backgroundColor: c.danger, borderRadius: 8, paddingVertical: 12, alignItems: 'center', marginTop: 6},
   disabled: {opacity: 0.4},
   error: {color: c.danger, marginTop: 12},
 });

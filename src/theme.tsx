@@ -12,6 +12,8 @@ export type Palette = {
   onAccent: string;
   danger: string;
   dangerSoft: string;
+  accentWash: string;
+  dangerWash: string;
   line: string;
 };
 
@@ -26,6 +28,8 @@ export const darkColors: Palette = {
   onAccent: '#042826',
   danger: '#ef5d6b',
   dangerSoft: '#3a1d24',
+  accentWash: '#1a2832',
+  dangerWash: '#241e28',
   line: '#234340',
 };
 
@@ -40,6 +44,8 @@ export const lightColors: Palette = {
   onAccent: '#042826',
   danger: '#d23b4a',
   dangerSoft: '#fde8eb',
+  accentWash: '#f3fafa',
+  dangerWash: '#fdf7f7',
   line: '#d5e4e2',
 };
 

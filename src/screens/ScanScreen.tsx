@@ -53,7 +53,7 @@ export default function ScanScreen() {
       busyRef.current = true;
       setImporting(true);
       await importAccounts(collectedRef.current);
-      navigation.reset({index: 0, routes: [{name: 'Wallet'}]});
+      navigation.reset({index: 0, routes: [{name: 'Home'}]});
     } catch (cause) {
       const name = accountNameOnly(data);
       if (name && previousPages === 0) {
@@ -162,7 +162,7 @@ function makeStyles(c: Palette) {
     flex: 1,
     marginHorizontal: 20,
     marginBottom: 24,
-    borderRadius: 16,
+    borderRadius: 8,
     overflow: 'hidden',
   },
   camera: {
@@ -176,11 +176,11 @@ function makeStyles(c: Palette) {
     bottom: '18%',
     borderWidth: 2,
     borderColor: '#ffffff',
-    borderRadius: 16,
+    borderRadius: 8,
   },
   primary: {
     backgroundColor: c.accent,
-    borderRadius: 12,
+    borderRadius: 8,
     paddingVertical: 14,
     paddingHorizontal: 24,
   },

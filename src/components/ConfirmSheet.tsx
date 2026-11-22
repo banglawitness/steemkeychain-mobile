@@ -46,9 +46,9 @@ function makeStyles(c: Palette) {
   line: {color: c.text, lineHeight: 22, marginBottom: 6},
   error: {color: c.danger, marginVertical: 8},
   row: {flexDirection: 'row', gap: 10, marginTop: 16},
-  secondary: {flex: 1, backgroundColor: c.background, borderRadius: 12, paddingVertical: 11, alignItems: 'center'},
+  secondary: {flex: 1, backgroundColor: c.background, borderRadius: 8, paddingVertical: 11, alignItems: 'center'},
   secondaryText: {color: c.text, fontWeight: '600'},
-  primary: {flex: 1, backgroundColor: c.accent, borderRadius: 12, paddingVertical: 11, alignItems: 'center'},
+  primary: {flex: 1, backgroundColor: c.accent, borderRadius: 8, paddingVertical: 11, alignItems: 'center'},
   primaryText: {color: c.onAccent, fontWeight: '700'},
 });
 }

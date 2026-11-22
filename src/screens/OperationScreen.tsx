@@ -813,8 +813,8 @@ function makeStyles(c: Palette) {
   section: {color: c.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', marginTop: 18, marginBottom: 8},
 
   /* ── Segmented control ── */
-  segBar: {flexDirection: 'row', backgroundColor: c.card, borderRadius: 12, padding: 3, marginBottom: 4},
-  segItem: {flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 10},
+  segBar: {flexDirection: 'row', backgroundColor: c.card, borderRadius: 8, padding: 3, marginBottom: 4},
+  segItem: {flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 8},
   segItemFirst: {borderTopLeftRadius: 10, borderBottomLeftRadius: 10},
   segItemLast: {borderTopRightRadius: 10, borderBottomRightRadius: 10},
   segItemOn: {backgroundColor: c.accentSoft},
@@ -822,7 +822,7 @@ function makeStyles(c: Palette) {
   segTextOn: {color: c.accentDeep, fontWeight: '700'},
 
   /* ── Field cards ── */
-  fieldCard: {backgroundColor: c.card, borderRadius: 16, padding: 14, gap: 8},
+  fieldCard: {backgroundColor: c.card, borderRadius: 8, padding: 14, gap: 8},
   fieldCardHeader: {flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 2},
   fieldLabel: {color: c.text, fontWeight: '700', fontSize: 13},
   fieldLabelSub: {color: c.muted, fontWeight: '400', fontSize: 12},
@@ -833,7 +833,7 @@ function makeStyles(c: Palette) {
   helperText: {color: c.muted, fontSize: 12, marginTop: -4},
 
   /* ── Inputs ── */
-  input: {backgroundColor: c.background, color: c.text, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15},
+  input: {backgroundColor: c.background, color: c.text, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15},
   inputFlex: {flex: 1},
   memoInput: {minHeight: 56, textAlignVertical: 'top'},
 
@@ -845,15 +845,15 @@ function makeStyles(c: Palette) {
   /* ── To row (delegate / powerUp / savings-withdraw — unchanged layout) ── */
   toRow: {flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 0},
   toInput: {flex: 1, marginBottom: 0, backgroundColor: c.card},
-  qrButton: {width: 40, height: 40, borderRadius: 12, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center'},
+  qrButton: {width: 40, height: 40, borderRadius: 8, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center'},
 
   /* ── Saved wallets ── */
   chips: {flexDirection: 'row', gap: 8, marginBottom: 0},
-  chip: {backgroundColor: c.card, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8},
+  chip: {backgroundColor: c.card, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8},
   chipOn: {backgroundColor: c.accentSoft},
   chipText: {color: c.text, fontWeight: '600'},
   savedList: {gap: 8, marginBottom: 0},
-  savedChip: {flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.card, borderRadius: 14, paddingLeft: 12, paddingRight: 8, paddingVertical: 8},
+  savedChip: {flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.card, borderRadius: 8, paddingLeft: 12, paddingRight: 8, paddingVertical: 8},
   savedCopy: {flex: 1},
   savedMemo: {color: c.muted, fontSize: 12, marginTop: 2},
   savedMore: {color: c.text, fontSize: 22, fontWeight: '700', paddingHorizontal: 6, lineHeight: 24},
@@ -869,31 +869,31 @@ function makeStyles(c: Palette) {
   /* ── Action bar ── */
   actionRow: {flexDirection: 'row', gap: 8, marginTop: 4},
   actionGrow: {flex: 1},
-  secondary: {backgroundColor: c.card, borderRadius: 12, paddingVertical: 13, alignItems: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: c.line},
+  secondary: {backgroundColor: c.card, borderRadius: 8, paddingVertical: 13, alignItems: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: c.line},
   secondaryText: {color: c.text, fontWeight: '700', fontSize: 15},
-  primary: {backgroundColor: c.accent, borderRadius: 12, paddingVertical: 13, alignItems: 'center'},
+  primary: {backgroundColor: c.accent, borderRadius: 8, paddingVertical: 13, alignItems: 'center'},
   primaryText: {color: c.onAccent, fontWeight: '700', fontSize: 15},
 
   /* ── Error ── */
   error: {color: c.danger, fontSize: 14},
 
   /* ── Delegation list rows ── */
-  delegationRow: {flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.card, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10},
+  delegationRow: {flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10},
   delegationCopy: {flex: 1},
   delegationName: {color: c.text, fontSize: 14, fontWeight: '700'},
   delegationSp: {color: c.accentDeep, fontSize: 12, fontWeight: '600', marginTop: 2},
   delEditBtn: {width: 32, height: 32, borderRadius: 8, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center'},
-  delMenu: {position: 'absolute', right: 36, top: 4, backgroundColor: c.card, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, zIndex: 10, minWidth: 160, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: {width: 0, height: 2}, elevation: 6},
+  delMenu: {position: 'absolute', right: 36, top: 4, backgroundColor: c.card, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, zIndex: 10, minWidth: 160, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: {width: 0, height: 2}, elevation: 6},
   delMenuItem: {paddingHorizontal: 14, paddingVertical: 12},
   delMenuText: {color: c.text, fontSize: 14, fontWeight: '600'},
-  delSearchRow: {flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 8, gap: 6},
+  delSearchRow: {flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 8, gap: 6},
   delSearchIcon: {fontSize: 13},
   delSearchInput: {flex: 1, color: c.text, fontSize: 14, paddingVertical: 2},
   delSearchClear: {padding: 4},
   delSearchClearText: {color: c.muted, fontSize: 12, fontWeight: '700'},
 
   /* ── Pending withdrawals ── */
-  pending: {backgroundColor: c.card, borderRadius: 16, padding: 14, marginBottom: 8},
+  pending: {backgroundColor: c.card, borderRadius: 8, padding: 14, marginBottom: 8},
   convertRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4},
   convertAmount: {color: c.text, fontSize: 15, fontWeight: '700'},
   convertBadge: {backgroundColor: c.accentSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3},
@@ -902,15 +902,15 @@ function makeStyles(c: Palette) {
   /* ── Scanner ── */
   scanScreen: {flex: 1, backgroundColor: c.background, padding: 16, paddingTop: 48},
   scanLead: {color: c.muted, textAlign: 'center', marginBottom: 14, lineHeight: 20},
-  cameraWrap: {flex: 1, borderRadius: 16, overflow: 'hidden', marginBottom: 14},
+  cameraWrap: {flex: 1, borderRadius: 8, overflow: 'hidden', marginBottom: 14},
   camera: {flex: 1},
-  scanClose: {backgroundColor: c.accent, borderRadius: 12, paddingVertical: 12, alignItems: 'center'},
+  scanClose: {backgroundColor: c.accent, borderRadius: 8, paddingVertical: 12, alignItems: 'center'},
 
   /* ── Success overlay ── */
   successBackdrop: {...StyleSheet.absoluteFill, backgroundColor: 'rgba(5,8,14,0.72)', justifyContent: 'center', padding: 24},
   successCard: {
     backgroundColor: c.card,
-    borderRadius: 22,
+    borderRadius: 8,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: c.line,
     paddingHorizontal: 20,

@@ -116,15 +116,15 @@ export default function WalletScreen() {
             <Text style={styles.iconText}>☰</Text>
           </Pressable>
           <View style={styles.identity}>
-            <View style={styles.nameRow}>
+            <Pressable
+              style={styles.nameRow}
+              disabled={accounts.length < 2}
+              onPress={() => setPicker(value => !value)}
+              accessibilityLabel="Switch account">
               {activeName ? <AccountAvatar name={activeName} size={28} /> : null}
               <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{activeName || 'No account'}</Text>
-              {accounts.length > 1 ? (
-                <Pressable style={styles.caret} onPress={() => setPicker(value => !value)} accessibilityLabel="Switch account">
-                  <CaretMark open={picker} color={colors.accent} />
-                </Pressable>
-              ) : null}
-            </View>
+              {accounts.length > 1 ? <View style={styles.caret}><CaretMark open={picker} color={colors.accent} /></View> : null}
+            </Pressable>
           </View>
           <View style={styles.tools}>
             <Pressable style={styles.toolButton} onPress={() => navigation.navigate('Scan')} accessibilityLabel="Scan QR code">
@@ -474,9 +474,9 @@ function makeStyles(c: Palette) {
   body: {flex: 1},
   content: {paddingHorizontal: 14, paddingTop: 4, paddingBottom: 18},
   header: {flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 10, backgroundColor: c.background},
-  iconButton: {backgroundColor: c.card, borderRadius: 12, width: 40, height: 40, alignItems: 'center', justifyContent: 'center'},
+  iconButton: {backgroundColor: c.card, borderRadius: 8, width: 40, height: 40, alignItems: 'center', justifyContent: 'center'},
   tools: {flexDirection: 'row', alignItems: 'center', gap: 4},
-  toolButton: {backgroundColor: c.card, borderRadius: 10, width: 32, height: 32, alignItems: 'center', justifyContent: 'center'},
+  toolButton: {backgroundColor: c.card, borderRadius: 8, width: 32, height: 32, alignItems: 'center', justifyContent: 'center'},
   headerBadge: {position: 'absolute', top: 4, right: 4, minWidth: 16, height: 16, borderRadius: 8, overflow: 'hidden', backgroundColor: c.accent, color: c.onAccent, fontSize: 9, fontWeight: '800', textAlign: 'center', lineHeight: 16, paddingHorizontal: 3},
   iconText: {color: c.accentDeep, fontSize: 12, fontWeight: '700'},
   identity: {flex: 1},
@@ -484,15 +484,15 @@ function makeStyles(c: Palette) {
   name: {color: c.text, fontSize: 15, fontWeight: '700', flexShrink: 1},
   caret: {width: 28, height: 18, alignItems: 'center', justifyContent: 'center'},
   pickerLayer: {position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 20},
-  picker: {marginHorizontal: 16, marginTop: 10, maxHeight: '72%', backgroundColor: c.card, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, padding: 10},
+  picker: {marginHorizontal: 16, marginTop: 10, maxHeight: '72%', backgroundColor: c.card, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, padding: 10},
   pickerScroll: {flexGrow: 0},
   pickerLabel: {color: c.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', marginLeft: 8, marginBottom: 8, marginTop: 4},
-  pickerRow: {flexDirection: 'row', alignItems: 'center', borderRadius: 16, paddingVertical: 11, paddingHorizontal: 10, gap: 12},
+  pickerRow: {flexDirection: 'row', alignItems: 'center', borderRadius: 8, paddingVertical: 11, paddingHorizontal: 10, gap: 12},
   pickerOn: {backgroundColor: c.accentSoft},
   pickerText: {flex: 1, color: c.text, fontSize: 17, fontWeight: '700'},
   pickerTextOn: {color: c.accentDeep},
   pickerMark: {color: c.accent, fontSize: 18, fontWeight: '800', width: 20, textAlign: 'center'},
-  hero: {backgroundColor: c.card, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10, marginBottom: 10},
+  hero: {backgroundColor: c.card, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10, marginBottom: 10},
   valueHead: {flexDirection: 'row', alignItems: 'center', gap: 6},
   valueSpacer: {flex: 1},
   eyeButton: {width: 28, height: 28, alignItems: 'center', justifyContent: 'center'},
@@ -541,8 +541,8 @@ function makeStyles(c: Palette) {
   claimText: {color: c.muted, fontSize: 12},
   claimAction: {color: c.accent, fontSize: 13, fontWeight: '800'},
   error: {color: c.danger, marginBottom: 8, fontSize: 12},
-  historyCard: {flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.card, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, marginTop: 6},
-  historyIcon: {width: 40, height: 40, borderRadius: 12, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center'},
+  historyCard: {flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, marginTop: 6},
+  historyIcon: {width: 40, height: 40, borderRadius: 8, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center'},
   historyCopy: {flex: 1},
   historyHint: {color: c.muted, fontSize: 12, fontWeight: '600', marginTop: 1},
   shortcutTitle: {color: c.text, fontSize: 16, fontWeight: '800'},

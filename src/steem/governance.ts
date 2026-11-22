@@ -14,6 +14,14 @@ export type WitnessRow = {
   url: string;
   active: boolean;
   missed: number;
+  votes: string;
+  lastBlock: string;
+  signingKey: string;
+  created: string;
+  version: string;
+  fee: string;
+  blockSize: string;
+  interest: string;
 };
 
 export type ProposalStatus = 'funded' | 'partial' | 'pending' | 'return';
@@ -34,9 +42,18 @@ export type ProposalRow = {
 
 type ChainWitness = {
   owner: string;
+  created?: string;
   url: string;
+  votes?: string | number;
   signing_key: string;
   total_missed: number;
+  last_confirmed_block_num?: number;
+  running_version?: string;
+  props?: {
+    account_creation_fee?: string;
+    maximum_block_size?: number;
+    hbd_interest_rate?: number;
+  };
 };
 
 type ChainProposal = {
@@ -67,13 +84,28 @@ export async function loadGovernanceAccount(username: string): Promise<Governanc
 }
 
 export async function loadWitnesses(from = '', limit = WITNESS_PAGE): Promise<WitnessRow[]> {
-  const rows = await steemCall<ChainWitness[]>('getWitnessesByVote', [from, limit]);
-  return (rows || []).map(row => ({
-    name: row.owner,
-    url: row.url || '',
-    active: Boolean(row.signing_key) && row.signing_key !== DISABLED_SIGNING_KEY,
-    missed: Number(row.total_missed) || 0,
-  }));
+  const [rows, props] = await Promise.all([
+    steemCall<ChainWitness[]>('getWitnessesByVote', [from, limit]),
+    loadProps().catch(() => null),
+  ]);
+  return (rows || []).map(row => {
+    const rate = Number(row.props?.hbd_interest_rate);
+    const votes = props ? `${compact(vestsToSp(Number(row.votes) / 1e6, props))} SP` : '';
+    return {
+      name: row.owner,
+      url: row.url || '',
+      active: Boolean(row.signing_key) && row.signing_key !== DISABLED_SIGNING_KEY,
+      missed: Number(row.total_missed) || 0,
+      votes,
+      lastBlock: row.last_confirmed_block_num ? String(row.last_confirmed_block_num) : '',
+      signingKey: row.signing_key || '',
+      created: String(row.created || '').replace('T', ' ').slice(0, 19),
+      version: row.running_version || '',
+      fee: row.props?.account_creation_fee || '',
+      blockSize: row.props?.maximum_block_size ? String(row.props.maximum_block_size) : '',
+      interest: Number.isFinite(rate) && rate > 0 ? `${(rate / 100).toFixed(2)}%` : '',
+    };
+  });
 }
 
 export async function loadProposals(voter: string): Promise<ProposalRow[]> {

@@ -1,16 +1,12 @@
-import {useNavigation} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
 import {Pressable, StyleSheet, View} from 'react-native';
 import Svg, {Path, Rect} from 'react-native-svg';
-import {RootStackParamList} from '../navigation/RootNavigator';
+import {MainTab, useMainTab} from '../navigation/MainTabContext';
 import {Palette, useColors, useThemedStyles} from '../theme';
 
-type Tab = 'Wallet' | 'Browser';
-
-export default function BottomBar({current}: {current: Tab}) {
+export default function BottomBar({current}: {current: MainTab}) {
   const styles = useThemedStyles(makeStyles);
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
-  const items: {id: Tab; label: string}[] = [
+  const {openTab} = useMainTab();
+  const items: {id: MainTab; label: string}[] = [
     {id: 'Wallet', label: 'Wallet'},
     {id: 'Browser', label: 'dApps'},
   ];
@@ -22,7 +18,7 @@ export default function BottomBar({current}: {current: Tab}) {
           <Pressable
             key={item.id}
             style={[styles.item, selected && styles.itemOn]}
-            onPress={() => navigation.navigate(item.id)}
+            onPress={() => openTab(item.id)}
             accessibilityLabel={item.label}>
             {item.id === 'Wallet' ? <WalletMark selected={selected} /> : <AppsMark selected={selected} />}
           </Pressable>
@@ -64,12 +60,12 @@ function makeStyles(c: Palette) {
       flexDirection: 'row',
       gap: 6,
       padding: 4,
-      borderRadius: 20,
+      borderRadius: 8,
       backgroundColor: c.card,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: c.line,
     },
-    item: {width: 56, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center'},
+    item: {width: 56, height: 44, borderRadius: 8, alignItems: 'center', justifyContent: 'center'},
     itemOn: {backgroundColor: c.accent},
   });
 }

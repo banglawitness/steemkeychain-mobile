@@ -1,5 +1,4 @@
-import {RouteProp, useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
-import {StackNavigationProp} from '@react-navigation/stack';
+import {useFocusEffect} from '@react-navigation/native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   ActivityIndicator,
@@ -7,6 +6,7 @@ import {
   Animated,
   BackHandler,
   Easing,
+  Image,
   Keyboard,
   Pressable,
   ScrollView,
@@ -37,7 +37,7 @@ import {
 import {executeRequest, failureMessage, KeychainRequest, requestTitle, requiredRole} from '../browser/requests';
 import BottomBar from '../components/BottomBar';
 import RequestSheet from '../components/RequestSheet';
-import {RootStackParamList} from '../navigation/RootNavigator';
+import {useMainTab} from '../navigation/MainTabContext';
 import {Palette, useColors, useThemedStyles} from '../theme';
 import {StoredAccount} from '../types';
 
@@ -49,6 +49,8 @@ const START = [
     title: 'Community',
     sites: [
       {title: 'Steemit', url: 'https://steemit.com', line: 'Posts, replies, and communities'},
+      {title: 'SteemPro', url: 'https://steempro.com', line: 'A full blogging front end'},
+      {title: 'SteemX', url: 'https://steemx.org', line: 'Read and publish on Steem'},
     ],
   },
   {
@@ -61,8 +63,7 @@ const START = [
     title: 'Tools',
     sites: [
       {title: 'SteemWorld', url: 'https://steemworld.org', line: 'Accounts, witnesses, and stats'},
-      {title: 'SteemPro', url: 'https://steempro.com', line: 'A full blogging front end'},
-      {title: 'SteemX', url: 'https://steemx.org', line: 'Read and publish on Steem'},
+      {title: 'Ecosynthesizer', url: 'https://ecosynthesizer.com', line: 'Steem, Hive, and Blurt explorers'},
     ],
   },
 ];
@@ -74,12 +75,16 @@ const ADDRESS_FOCUS = 56;
 const DESKTOP_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 let nextTabId = 1;
 
-export default function BrowserScreen() {
+type Props = {
+  openUrl?: string;
+  onOpenUrlConsumed?: () => void;
+};
+
+export default function BrowserScreen({openUrl: openUrlProp, onOpenUrlConsumed}: Props = {}) {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList, 'Browser'>>();
-  const route = useRoute<RouteProp<RootStackParamList, 'Browser'>>();
   const insets = useSafeAreaInsets();
+  const {tab: mainTab, openTab: openMainTab} = useMainTab();
   const {accounts, activeName, importAccounts} = useVault();
   const chromeHidden = useRef(false);
   const barLock = useRef(false);
@@ -279,11 +284,10 @@ export default function BrowserScreen() {
   };
 
   useEffect(() => {
-    const url = route.params?.url;
-    if (!ready || !url) return;
-    go(url);
-    navigation.setParams({url: undefined});
-  }, [ready, route.params?.url]);
+    if (!ready || !openUrlProp) return;
+    go(openUrlProp);
+    onOpenUrlConsumed?.();
+  }, [ready, openUrlProp]);
 
   const openUrl = (value: string) => {
     const url = destination(value);
@@ -644,6 +648,7 @@ export default function BrowserScreen() {
   };
 
   const backInBrowser = () => {
+    if (mainTab !== 'Browser') return false;
     if (switcher) {
       setSwitcher(false);
       return true;
@@ -675,7 +680,8 @@ export default function BrowserScreen() {
       showHome();
       return true;
     }
-    return false;
+    openMainTab('Wallet');
+    return true;
   };
 
   useEffect(() => {
@@ -689,7 +695,7 @@ export default function BrowserScreen() {
           <View style={styles.toolbar}>
             <Animated.View
               pointerEvents={editingAddress ? 'none' : 'auto'}
-              style={{width: chromeTools.interpolate({inputRange: [0, 1], outputRange: [0, 44]}), opacity: chromeTools, overflow: 'hidden'}}>
+              style={{width: chromeTools.interpolate({inputRange: [0, 1], outputRange: [0, 36]}), opacity: chromeTools, overflow: 'hidden'}}>
               <Pressable style={styles.barButton} onPress={showHome} accessibilityLabel="Home">
                 <HomeMark color={colors.text} />
               </Pressable>
@@ -698,7 +704,7 @@ export default function BrowserScreen() {
               <Animated.View style={{height: addressSize}}>
               <TextInput
                 ref={addressRef}
-                style={[styles.address, styles.addressFill, editingAddress ? styles.addressGo : styles.addressIdle, !editingAddress && active.url.startsWith('http') && styles.addressStar]}
+                style={[styles.address, styles.addressFill, editingAddress ? styles.addressGo : styles.addressIdle, !editingAddress && active.url.startsWith('http') && styles.addressLoaded]}
                 value={editingAddress ? address : siteLabel(address)}
                 onChangeText={editAddress}
                 onFocus={focusAddress}
@@ -727,8 +733,20 @@ export default function BrowserScreen() {
               />
               </Animated.View>
               {editingAddress ? (
-                <Pressable style={[styles.go, !destination(address) && styles.goDisabled]} onPressIn={submitAddress} hitSlop={8} accessibilityLabel="Open address">
-                  <Text style={[styles.goGlyph, !destination(address) && styles.dim]}>Go</Text>
+                <View style={styles.addressGlobe} pointerEvents="none">
+                  <GlobeMark color={colors.muted} />
+                </View>
+              ) : active.url.startsWith('http') ? (
+                <View style={styles.addressSite} pointerEvents="none">
+                  <Favicon url={active.url} />
+                  <Text style={styles.addressSiteText} numberOfLines={1}>{siteLabel(active.url)}</Text>
+                </View>
+              ) : null}
+              {editingAddress ? (
+                <Pressable style={styles.go} onPressIn={submitAddress} hitSlop={8} accessibilityLabel="Open address">
+                  <View style={[styles.goFace, !destination(address) && styles.goFaceOff]}>
+                    <GoMark color={destination(address) ? colors.onAccent : colors.muted} />
+                  </View>
                 </Pressable>
               ) : null}
               {!editingAddress && active.url.startsWith('http') ? (
@@ -739,7 +757,7 @@ export default function BrowserScreen() {
             </View>
             <Animated.View
               pointerEvents={editingAddress ? 'none' : 'auto'}
-              style={{width: chromeTools.interpolate({inputRange: [0, 1], outputRange: [0, 64]}), opacity: chromeTools, overflow: 'hidden', flexDirection: 'row', alignItems: 'center'}}>
+              style={{width: chromeTools.interpolate({inputRange: [0, 1], outputRange: [0, 62]}), opacity: chromeTools, overflow: 'hidden', flexDirection: 'row', alignItems: 'center'}}>
                 <Pressable style={styles.addTab} onPressIn={openTab} hitSlop={6}>
                   <Text style={styles.addTabText}>+</Text>
                 </Pressable>
@@ -767,7 +785,7 @@ export default function BrowserScreen() {
           <ScrollView style={styles.web} contentContainerStyle={[styles.start, {paddingBottom: insets.bottom + 150}]} keyboardShouldPersistTaps="handled">
             <View style={styles.homeSwitch}>
               {([
-                ['sites', 'Popular sites'],
+                ['sites', 'Sites'],
                 ['bookmarks', 'Bookmarks'],
                 ['settings', 'Settings'],
               ] as const).map(([id, label]) => {
@@ -781,90 +799,107 @@ export default function BrowserScreen() {
             </View>
             {home === 'settings' ? (
               <View style={styles.startGroup}>
-                <View style={styles.settingCard}>
-                  <View style={styles.startCopy}>
-                    <Text style={styles.settingTitle}>Desktop site</Text>
-                    <Text style={styles.settingLine}>Open pages with a desktop browser layout.</Text>
-                  </View>
-                  <Pressable
-                    style={[styles.settingToggle, desktop && styles.settingToggleOn]}
-                    onPress={toggleDesktop}
-                    accessibilityLabel="Desktop site">
-                    <Text style={[styles.settingToggleText, desktop && styles.settingToggleTextOn]}>{desktop ? 'On' : 'Off'}</Text>
-                  </Pressable>
-                </View>
-                <Pressable style={styles.settingCard} onPress={askClearCache}>
-                  <View style={styles.startCopy}>
-                    <Text style={styles.settingTitle}>Clear cache</Text>
-                    <Text style={styles.settingLine}>Removes saved page files and form data so sites load fresh.</Text>
-                  </View>
-                </Pressable>
-                <Pressable style={styles.settingCard} onPress={askClearHistory}>
-                  <View style={styles.startCopy}>
-                    <Text style={styles.settingTitle}>Clear history</Text>
-                    <Text style={styles.settingLine}>Removes the list of pages you opened in this browser.</Text>
-                  </View>
-                </Pressable>
-                <Text style={styles.startKicker}>Don't ask again</Text>
-                {allowed.length ? allowed.map(item => (
-                  <View key={`${item.host}-${item.username}-${item.type}`} style={styles.settingCard}>
+                <Text style={styles.startKicker}>This browser</Text>
+                <View style={styles.panel}>
+                  <View style={styles.siteRow}>
                     <View style={styles.startCopy}>
-                      <Text style={styles.settingTitle} numberOfLines={1}>{item.host}</Text>
-                      <Text style={styles.settingLine} numberOfLines={1}>@{item.username} · {requestTitle(item.type)}</Text>
+                      <Text style={styles.siteTitle}>Desktop site</Text>
+                      <Text style={styles.siteLine}>Open pages with a desktop layout.</Text>
                     </View>
                     <Pressable
-                      style={styles.settingToggle}
-                      onPress={() => forgetAllowed(item)}
-                      accessibilityLabel={`Turn off ${requestTitle(item.type)} on ${item.host}`}>
-                      <Text style={styles.settingToggleText}>Off</Text>
+                      style={[styles.track, desktop && styles.trackOn]}
+                      onPress={toggleDesktop}
+                      accessibilityLabel="Desktop site">
+                      <View style={[styles.knob, desktop && styles.knobOn]} />
                     </Pressable>
                   </View>
-                )) : (
+                  <Pressable style={[styles.siteRow, styles.rowLine]} onPress={askClearCache}>
+                    <View style={styles.startCopy}>
+                      <Text style={styles.siteTitle}>Clear cache</Text>
+                      <Text style={styles.siteLine}>Load sites fresh, without saved page files.</Text>
+                    </View>
+                  </Pressable>
+                  <Pressable style={[styles.siteRow, styles.rowLine]} onPress={askClearHistory}>
+                    <View style={styles.startCopy}>
+                      <Text style={styles.siteTitle}>Clear history</Text>
+                      <Text style={styles.siteLine}>Remove the pages opened in this browser.</Text>
+                    </View>
+                  </Pressable>
+                </View>
+                <Text style={styles.startKicker}>Don't ask again</Text>
+                {allowed.length ? (
+                  <View style={styles.panel}>
+                    {allowed.map((item, index) => (
+                      <View key={`${item.host}-${item.username}-${item.type}`} style={[styles.siteRow, index > 0 && styles.rowLine]}>
+                        <View style={styles.startCopy}>
+                          <Text style={styles.siteTitle} numberOfLines={1}>{item.host}</Text>
+                          <Text style={styles.siteLine} numberOfLines={1}>@{item.username} · {requestTitle(item.type)}</Text>
+                        </View>
+                        <Pressable hitSlop={8} onPress={() => forgetAllowed(item)} accessibilityLabel={`Turn off ${requestTitle(item.type)} on ${item.host}`}>
+                          <Text style={styles.removeQuiet}>Remove</Text>
+                        </Pressable>
+                      </View>
+                    ))}
+                  </View>
+                ) : (
                   <Text style={styles.emptyLine}>No sites are set to skip confirmation.</Text>
                 )}
                 {settingNote ? <Text style={styles.settingNote}>{settingNote}</Text> : null}
               </View>
-            ) : home === 'sites' ? START.map(group => (
-              <View key={group.title} style={styles.startGroup}>
-                <Text style={styles.startKicker}>{group.title}</Text>
-                {group.sites.map(site => (
-                  <Pressable key={site.url} style={styles.startCard} onPress={() => chooseSuggestion(site.url)}>
-                    <View style={styles.startMark}>
-                      <Text style={styles.startMarkText}>{site.title.slice(0, 1)}</Text>
-                    </View>
-                    <View style={styles.startCopy}>
-                      <Text style={styles.startTitle}>{site.title}</Text>
-                      <Text style={styles.startLine}>{site.line}</Text>
-                      <Text style={styles.startHost}>{siteLabel(site.url)}</Text>
-                    </View>
-                  </Pressable>
-                ))}
-              </View>
-            )) : bookmarks.length ? bookmarks.map(item => (
-              <View key={item.url} style={styles.startCard}>
-                <Pressable style={styles.startCopy} onPress={() => chooseSuggestion(item.url)}>
-                  <Text style={styles.startTitle} numberOfLines={1}>{item.title || siteLabel(item.url)}</Text>
-                  <Text style={styles.startHost}>{siteLabel(item.url)}</Text>
-                </Pressable>
-                <Pressable hitSlop={8} onPress={() => removeBookmark(item.url)} accessibilityLabel={`Remove ${item.title}`}>
-                  <Text style={styles.remove}>×</Text>
-                </Pressable>
-              </View>
-            )) : (
-              <Text style={styles.emptyLine}>No bookmarks yet. Open a page and tap the star.</Text>
-            )}
-            {home === 'settings' ? null : (
+            ) : home === 'sites' ? (
               <>
+                {START.map(group => (
+                  <View key={group.title} style={styles.startGroup}>
+                    <Text style={styles.startKicker}>{group.title}</Text>
+                    <View style={styles.panel}>
+                      {group.sites.map((site, index) => (
+                        <Pressable key={site.url} style={[styles.siteRow, index > 0 && styles.rowLine]} onPress={() => chooseSuggestion(site.url)}>
+                          <SiteIcon url={site.url} title={site.title} />
+                          <View style={styles.startCopy}>
+                            <Text style={styles.siteTitle}>{site.title}</Text>
+                            <Text style={styles.siteLine} numberOfLines={1}>{site.line}</Text>
+                          </View>
+                        </Pressable>
+                      ))}
+                    </View>
+                  </View>
+                ))}
                 <Text style={styles.startKicker}>History</Text>
-                {history.length ? history.map(item => (
-                  <Pressable key={item.url} style={styles.historyRow} onPress={() => chooseSuggestion(item.url)}>
-                    <Text style={styles.historyTitle} numberOfLines={1}>{item.title || siteLabel(item.url)}</Text>
-                    <Text style={styles.historyHost} numberOfLines={1}>{siteLabel(item.url)}</Text>
-                  </Pressable>
-                )) : (
+                {history.length ? (
+                  <View style={styles.panel}>
+                    {history.map((item, index) => (
+                      <Pressable key={item.url} style={[styles.siteRow, index > 0 && styles.rowLine]} onPress={() => chooseSuggestion(item.url)}>
+                        <SiteIcon url={item.url} title={item.title || siteLabel(item.url)} />
+                        <View style={styles.startCopy}>
+                          <Text style={styles.siteTitle} numberOfLines={1}>{item.title || siteLabel(item.url)}</Text>
+                          <Text style={styles.siteLine} numberOfLines={1}>{siteLabel(item.url)}</Text>
+                        </View>
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : (
                   <Text style={styles.emptyLine}>Pages you open will show up here.</Text>
                 )}
               </>
+            ) : bookmarks.length ? (
+              <View style={[styles.panel, styles.panelGap]}>
+                {bookmarks.map((item, index) => (
+                  <View key={item.url} style={[styles.siteRow, index > 0 && styles.rowLine]}>
+                    <Pressable style={styles.bookmarkMain} onPress={() => chooseSuggestion(item.url)}>
+                      <SiteIcon url={item.url} title={item.title || siteLabel(item.url)} />
+                      <View style={styles.startCopy}>
+                        <Text style={styles.siteTitle} numberOfLines={1}>{item.title || siteLabel(item.url)}</Text>
+                        <Text style={styles.siteLine} numberOfLines={1}>{siteLabel(item.url)}</Text>
+                      </View>
+                    </Pressable>
+                    <Pressable hitSlop={8} onPress={() => removeBookmark(item.url)} accessibilityLabel={`Remove ${item.title}`}>
+                      <Text style={styles.remove}>×</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text style={styles.emptyLine}>No bookmarks yet. Open a page and tap the star.</Text>
             )}
           </ScrollView>
         ) : <View style={styles.web} />}
@@ -972,11 +1007,12 @@ export default function BrowserScreen() {
                 }
                   setSwitcher(false);
                 }}>
+                <SiteIcon url={tab.url} title={siteLabel(tab.url) || 'New tab'} />
                 <View style={styles.switchCopy}>
-                  <Text style={styles.linkTitle} numberOfLines={1}>{siteLabel(tab.url) || 'New tab'}</Text>
-                  {tab.url ? <Text style={styles.linkUrl} numberOfLines={1}>{tab.url}</Text> : null}
+                  <Text style={styles.siteTitle} numberOfLines={1}>{tab.title && tab.title !== 'New tab' ? tab.title : (siteLabel(tab.url) || 'New tab')}</Text>
+                  <Text style={styles.siteLine} numberOfLines={1}>{tab.url ? siteLabel(tab.url) : 'Empty tab'}</Text>
                 </View>
-                <Pressable hitSlop={8} onPress={() => closeTab(tab.id)}>
+                <Pressable hitSlop={8} onPress={() => closeTab(tab.id)} accessibilityLabel="Close tab">
                   <Text style={styles.close}>×</Text>
                 </Pressable>
               </Pressable>
@@ -991,8 +1027,11 @@ export default function BrowserScreen() {
                 key={item.url}
                 style={styles.suggestRow}
                 onPress={() => chooseSuggestion(item.url)}>
-                <Text style={styles.suggestTitle} numberOfLines={1}>{item.title}</Text>
-                <Text style={styles.suggestUrl} numberOfLines={1}>{siteLabel(item.url)}</Text>
+                <SiteIcon url={item.url} title={item.title} />
+                <View style={styles.startCopy}>
+                  <Text style={styles.suggestTitle} numberOfLines={1}>{item.title}</Text>
+                  <Text style={styles.suggestUrl} numberOfLines={1}>{siteLabel(item.url)}</Text>
+                </View>
               </Pressable>
             ))}
             {historyHits.length ? <Text style={styles.suggestHead}>History</Text> : null}
@@ -1001,8 +1040,11 @@ export default function BrowserScreen() {
                 key={item.url}
                 style={styles.suggestRow}
                 onPress={() => chooseSuggestion(item.url)}>
-                <Text style={styles.suggestTitle} numberOfLines={1}>{item.title || siteLabel(item.url)}</Text>
-                <Text style={styles.suggestUrl} numberOfLines={1}>{siteLabel(item.url)}</Text>
+                <SiteIcon url={item.url} title={item.title || siteLabel(item.url)} />
+                <View style={styles.startCopy}>
+                  <Text style={styles.suggestTitle} numberOfLines={1}>{item.title || siteLabel(item.url)}</Text>
+                  <Text style={styles.suggestUrl} numberOfLines={1}>{siteLabel(item.url)}</Text>
+                </View>
               </Pressable>
             ))}
           </ScrollView>
@@ -1088,6 +1130,76 @@ function HomeMark({color}: {color: string}) {
   return (
     <Svg width={18} height={18} viewBox="0 0 24 24">
       <Path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z" fill={color} />
+    </Svg>
+  );
+}
+
+function faviconSources(url: string) {
+  const host = siteLabel(url);
+  if (!host || /\s/.test(host)) return [];
+  const site = `https://${host}`;
+  return [
+    `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`,
+    `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(site)}&sz=64`,
+    `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`,
+  ];
+}
+
+function Favicon({url}: {url: string}) {
+  const colors = useColors();
+  const sources = faviconSources(url);
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    setIndex(0);
+  }, [url]);
+  const uri = sources[index];
+  if (!uri) return <GlobeMark color={colors.muted} />;
+  return (
+    <Image
+      key={uri}
+      source={{uri}}
+      style={{width: 16, height: 16}}
+      onError={() => setIndex(current => current + 1)}
+    />
+  );
+}
+
+function SiteIcon({url, title}: {url: string; title: string}) {
+  const styles = useThemedStyles(makeStyles);
+  const host = siteLabel(url);
+  const sources = faviconSources(url);
+  const [index, setIndex] = useState(0);
+  const letter = (title || host || '?').trim().slice(0, 1).toUpperCase() || '?';
+  useEffect(() => {
+    setIndex(0);
+  }, [url]);
+  const uri = sources[index];
+  return (
+    <View style={styles.siteMark}>
+      {uri ? (
+        <Image key={uri} source={{uri}} style={styles.siteIcon} onError={() => setIndex(current => current + 1)} />
+      ) : (
+        <Text style={styles.siteMarkText}>{letter}</Text>
+      )}
+    </View>
+  );
+}
+
+function GlobeMark({color}: {color: string}) {
+  return (
+    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" stroke={color} strokeWidth={1.8} />
+      <Path d="M3.2 12h17.6" stroke={color} strokeWidth={1.8} />
+      <Path d="M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9s1.2-6.5 3.6-9z" stroke={color} strokeWidth={1.8} />
+    </Svg>
+  );
+}
+
+function GoMark({color}: {color: string}) {
+  return (
+    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
+      <Path d="M5 12h12" stroke={color} strokeWidth={2.4} strokeLinecap="round" />
+      <Path d="M13 6.5 18.5 12 13 17.5" stroke={color} strokeWidth={2.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -1245,114 +1357,102 @@ const PAGE_SCRIPT = `
 true;
 `;
 
+function edge(c: Palette) {
+  return c.background === '#eef4f3' ? '#c5d9d6' : '#2c4a47';
+}
+
+function lift(c: Palette) {
+  return {
+    shadowColor: c.text,
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: c.background === '#eef4f3' ? 0.05 : 0.16,
+    shadowRadius: 2,
+    elevation: 1,
+  };
+}
+
 function makeStyles(c: Palette) {
+  const line = edge(c);
   return StyleSheet.create({
   screen: {flex: 1, backgroundColor: c.background},
   peek: {position: 'absolute', top: 0, left: 0, right: 0, height: 28, zIndex: 6},
   barClip: {overflow: 'hidden', backgroundColor: c.background},
-  toolbar: {flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4, backgroundColor: c.background},
-  barButton: {width: 40, height: 40, borderRadius: 8, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', marginHorizontal: 2},
+  toolbar: {flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 6, backgroundColor: c.background},
+  barButton: {width: 36, height: 36, borderRadius: 8, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: line, ...lift(c)},
   barGlyph: {color: c.text, fontSize: 22, fontWeight: '700', lineHeight: 24},
   dim: {opacity: 0.3},
   addressWrap: {flex: 1, justifyContent: 'center'},
-  address: {backgroundColor: c.card, color: c.text, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 0, fontSize: 15, textAlignVertical: 'center'},
+  address: {backgroundColor: c.card, color: c.text, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: line, paddingHorizontal: 14, paddingVertical: 0, fontSize: 15, textAlignVertical: 'center', ...lift(c)},
   addressFill: {height: '100%'},
   addressIdle: {textAlign: 'center', fontSize: 14, fontWeight: '600'},
-  addressStar: {paddingRight: 36},
-  addressGo: {paddingRight: 42, textAlign: 'left'},
+  addressLoaded: {paddingRight: 36, color: 'transparent'},
+  addressSite: {position: 'absolute', left: 10, right: 36, top: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8},
+  addressSiteText: {color: c.text, fontSize: 14, fontWeight: '600', flexShrink: 1},
+  addressGo: {paddingLeft: 34, paddingRight: 44, textAlign: 'left'},
+  addressGlobe: {position: 'absolute', left: 12, top: 0, bottom: 0, justifyContent: 'center'},
   star: {position: 'absolute', right: 8, top: 0, bottom: 0, justifyContent: 'center'},
-  go: {position: 'absolute', right: 2, top: 0, bottom: 0, width: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accent, borderRadius: 10, margin: 3},
-  goDisabled: {backgroundColor: c.card},
-  goGlyph: {color: c.onAccent, fontSize: 13, fontWeight: '800', letterSpacing: 0.3},
-  addTab: {width: 32, height: 32, alignItems: 'center', justifyContent: 'center'},
+  go: {position: 'absolute', right: 6, top: 0, bottom: 0, width: 32, alignItems: 'center', justifyContent: 'center'},
+  goFace: {width: 28, height: 28, borderRadius: 14, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center'},
+  goFaceOff: {backgroundColor: c.line},
+  addTab: {width: 32, height: 36, alignItems: 'center', justifyContent: 'center'},
   addTabText: {color: c.text, fontSize: 22, fontWeight: '500', lineHeight: 24},
-  countButton: {width: 26, height: 26, borderRadius: 6, borderWidth: 1.5, borderColor: c.text, alignItems: 'center', justifyContent: 'center', marginRight: 2},
-  countText: {color: c.text, fontSize: 12, fontWeight: '700'},
-  switchCard: {flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.card, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 6},
+  countButton: {width: 28, height: 28, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', ...lift(c)},
+  countText: {color: c.text, fontSize: 12, fontWeight: '800'},
+  switchCard: {flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.card, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: line, paddingHorizontal: 12, paddingVertical: 12, marginBottom: 8, ...lift(c)},
   switchCopy: {flex: 1},
-  tabOn: {borderWidth: 1, borderColor: c.accent},
+  tabOn: {backgroundColor: c.accentWash, borderColor: c.accent},
   close: {color: c.muted, fontSize: 20, paddingHorizontal: 4},
   bottomDock: {position: 'absolute', left: 0, right: 0, alignItems: 'center'},
   dock: {position: 'absolute', left: 0, right: 0},
-  dockHandle: {width: 28, height: 48, borderTopLeftRadius: 12, borderBottomLeftRadius: 12, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center'},
+  dockHandle: {width: 36, height: 44, borderTopLeftRadius: 8, borderBottomLeftRadius: 8, backgroundColor: c.card, borderWidth: StyleSheet.hairlineWidth, borderColor: line, borderRightWidth: 0, alignItems: 'center', justifyContent: 'center', ...lift(c)},
   dockHandleAlone: {alignSelf: 'flex-end'},
   dockGlyph: {color: c.text, fontSize: 18, fontWeight: '700'},
   suggest: {position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.background, zIndex: 30, elevation: 30},
-  suggestHead: {color: c.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.7, textTransform: 'uppercase', paddingHorizontal: 14, paddingTop: 10, paddingBottom: 4},
-  suggestRow: {flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line},
-  suggestTitle: {color: c.text, fontSize: 15, fontWeight: '700', flexShrink: 1},
-  suggestUrl: {color: c.muted, fontSize: 13, flex: 1},
+  suggestHead: {color: c.muted, fontSize: 12, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6},
+  suggestRow: {flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: line},
+  suggestTitle: {color: c.text, fontSize: 15, fontWeight: '800'},
+  suggestUrl: {color: c.muted, fontSize: 12, marginTop: 2},
   progressTrack: {height: 3, backgroundColor: c.line},
   progressBar: {height: 3, backgroundColor: c.accent},
-  start: {paddingHorizontal: 16, paddingTop: 8},
+  start: {paddingHorizontal: 16, paddingTop: 12},
   homeSwitch: {
     flexDirection: 'row',
-    marginTop: 4,
-    marginBottom: 6,
-    padding: 4,
-    borderRadius: 16,
+    marginBottom: 4,
+    padding: 3,
+    borderRadius: 8,
     backgroundColor: c.card,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: c.line,
+    borderColor: line,
+    ...lift(c),
   },
-  homeTab: {flex: 1, borderRadius: 12, paddingVertical: 11, alignItems: 'center'},
+  homeTab: {flex: 1, borderRadius: 6, paddingVertical: 8, alignItems: 'center'},
   homeTabOn: {backgroundColor: c.accentSoft},
   homeTabText: {color: c.muted, fontSize: 13, fontWeight: '700'},
   homeTabTextOn: {color: c.accentDeep},
-  settingCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: c.card,
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: c.line,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    marginTop: 10,
-  },
-  settingTitle: {color: c.text, fontSize: 16, fontWeight: '800'},
-  settingLine: {color: c.muted, fontSize: 13, lineHeight: 18, marginTop: 3},
-  settingToggle: {borderRadius: 12, borderWidth: 1, borderColor: c.line, paddingHorizontal: 12, paddingVertical: 8},
-  settingToggleOn: {backgroundColor: c.accent, borderColor: c.accent},
-  settingToggleText: {color: c.muted, fontSize: 13, fontWeight: '800'},
-  settingToggleTextOn: {color: c.onAccent},
+  panel: {backgroundColor: c.card, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: line, overflow: 'hidden', ...lift(c)},
+  panelGap: {marginTop: 12},
+  siteRow: {flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 12},
+  rowLine: {borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: line},
+  siteMark: {width: 36, height: 36, borderRadius: 8, backgroundColor: c.background, alignItems: 'center', justifyContent: 'center', overflow: 'hidden'},
+  siteIcon: {width: 22, height: 22},
+  siteMarkText: {color: c.accentDeep, fontSize: 16, fontWeight: '800'},
+  siteTitle: {color: c.text, fontSize: 15, fontWeight: '800'},
+  siteLine: {color: c.muted, fontSize: 12, lineHeight: 16, marginTop: 2},
+  bookmarkMain: {flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12},
+  track: {width: 36, height: 20, borderRadius: 10, backgroundColor: c.line, padding: 2, justifyContent: 'center'},
+  trackOn: {backgroundColor: c.accent},
+  knob: {width: 16, height: 16, borderRadius: 8, backgroundColor: c.card},
+  knobOn: {alignSelf: 'flex-end'},
+  removeQuiet: {color: c.danger, fontSize: 13, fontWeight: '800'},
   settingNote: {color: c.accentDeep, fontSize: 13, fontWeight: '700', marginTop: 12, marginLeft: 4},
+  emptyLine: {color: c.muted, fontSize: 13, lineHeight: 18, marginTop: 8, marginBottom: 8, marginLeft: 4},
+  remove: {color: c.muted, fontSize: 22, fontWeight: '500', paddingHorizontal: 4},
+  startGroup: {marginBottom: 4},
+  startKicker: {color: c.muted, fontSize: 12, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase', marginTop: 14, marginBottom: 8, marginLeft: 2},
+  startCopy: {flex: 1},
   cacheClip: {position: 'absolute', width: 0, height: 0, overflow: 'hidden'},
   cacheWeb: {width: 1, height: 1},
-  emptyLine: {color: c.muted, fontSize: 13, lineHeight: 18, marginTop: 4, marginBottom: 8, marginLeft: 4},
-  remove: {color: c.muted, fontSize: 22, fontWeight: '500', paddingHorizontal: 4},
-  historyRow: {
-    backgroundColor: c.card,
-    borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: c.line,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 8,
-  },
-  historyTitle: {color: c.text, fontSize: 15, fontWeight: '700'},
-  historyHost: {color: c.muted, fontSize: 12, marginTop: 3},
-  startGroup: {marginBottom: 8},
-  startKicker: {color: c.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', marginTop: 12, marginBottom: 8, marginLeft: 4},
-  startCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    backgroundColor: c.card,
-    borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: c.line,
-    paddingHorizontal: 14,
-    paddingVertical: 16,
-    marginBottom: 10,
-  },
-  startMark: {width: 56, height: 56, borderRadius: 18, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center'},
-  startMarkText: {color: c.accentDeep, fontSize: 24, fontWeight: '800'},
-  startCopy: {flex: 1},
-  startTitle: {color: c.text, fontSize: 22, fontWeight: '800'},
-  startLine: {color: c.muted, fontSize: 14, lineHeight: 18, marginTop: 3},
-  startHost: {color: c.accent, fontSize: 12, fontWeight: '700', marginTop: 6},
+  heading: {color: c.text, fontSize: 16, fontWeight: '800', marginTop: 4, marginBottom: 10},
   stage: {flex: 1, overflow: 'hidden'},
   web: {flex: 1, backgroundColor: c.background},
   pageLayer: {position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden'},
@@ -1369,8 +1469,7 @@ function makeStyles(c: Palette) {
   },
   keptHost: {position: 'absolute', width: 0, height: 0, overflow: 'hidden'},
   switcher: {position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: c.background},
-  homeContent: {padding: 12, paddingBottom: 18},
-  heading: {color: c.text, fontSize: 15, fontWeight: '700', marginTop: 6, marginBottom: 6},
+  homeContent: {padding: 16, paddingBottom: 28},
   link: {backgroundColor: c.card, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 6},
   linkTitle: {color: c.text, fontWeight: '600'},
   linkUrl: {color: c.muted, marginTop: 2},

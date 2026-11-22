@@ -164,7 +164,7 @@ function makeStyles(c: Palette) {
   github: {width: 28, height: 28, borderRadius: 8, backgroundColor: '#24292f', alignItems: 'center', justifyContent: 'center'},
   block: {marginTop: 14},
   kicker: {color: c.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 8, marginLeft: 4},
-  segment: {backgroundColor: c.background, borderRadius: 10, overflow: 'hidden'},
+  segment: {backgroundColor: c.background, borderRadius: 8, overflow: 'hidden'},
   row: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 13, paddingHorizontal: 14},
   rowLine: {borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line},
   rowText: {color: c.text, fontSize: 15, fontWeight: '600', flex: 1},

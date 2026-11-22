@@ -42,7 +42,7 @@ export default function ImportScreen() {
     setError('');
     try {
       await importExport(raw, password);
-      navigation.reset({index: 0, routes: [{name: 'Wallet'}]});
+      navigation.reset({index: 0, routes: [{name: 'Home'}]});
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Import failed.');
     } finally {
@@ -109,7 +109,7 @@ function makeStyles(c: Palette) {
   secondary: {
     borderColor: c.line,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 8,
     paddingVertical: 11,
     alignItems: 'center',
     marginBottom: 12,
@@ -121,7 +121,7 @@ function makeStyles(c: Palette) {
   input: {
     backgroundColor: c.card,
     color: c.text,
-    borderRadius: 12,
+    borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginBottom: 12,
@@ -132,7 +132,7 @@ function makeStyles(c: Palette) {
   },
   primary: {
     backgroundColor: c.accent,
-    borderRadius: 12,
+    borderRadius: 8,
     paddingVertical: 11,
     alignItems: 'center',
     marginBottom: 12,

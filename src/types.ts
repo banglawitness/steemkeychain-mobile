@@ -50,10 +50,16 @@ export type ConvertRequest = {
   complete: string;
 };
 
+export type HistoryField = {
+  label: string;
+  value: string;
+};
+
 export type HistoryRow = {
   id: string;
   type: string;
   timestamp: string;
   text: string;
   direction: 'in' | 'out' | 'other';
+  fields: HistoryField[];
 };

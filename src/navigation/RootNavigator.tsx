@@ -8,22 +8,20 @@ import AccountScreen from '../screens/AccountScreen';
 import ActivityScreen from '../screens/ActivityScreen';
 import SettingsScreen, {AboutScreen, PrivacyScreen} from '../screens/SettingsScreen';
 import AddKeyScreen from '../screens/AddKeyScreen';
-import BrowserScreen from '../screens/BrowserScreen';
 import GovernanceScreen from '../screens/governance/GovernanceScreen';
 import ExportScreen from '../screens/ExportScreen';
 import HistoryScreen from '../screens/HistoryScreen';
+import HomeScreen from '../screens/HomeScreen';
 import ImportScreen from '../screens/ImportScreen';
 import OperationScreen from '../screens/OperationScreen';
 import ReceiveScreen from '../screens/ReceiveScreen';
 import ScanScreen from '../screens/ScanScreen';
 import SetupScreen from '../screens/SetupScreen';
 import UnlockScreen from '../screens/UnlockScreen';
-import WalletScreen from '../screens/WalletScreen';
 import {Palette, useColors, useTheme, useThemedStyles} from '../theme';
 
 export type RootStackParamList = {
-  Wallet: undefined;
-  Browser: {url?: string} | undefined;
+  Home: {tab?: 'Wallet' | 'Browser'; url?: string} | undefined;
   Import: undefined;
   Export: undefined;
   Scan: undefined;
@@ -88,7 +86,7 @@ export default function RootNavigator() {
         },
       }}>
       <Stack.Navigator
-        initialRouteName={accounts.length === 0 ? 'AddKey' : 'Wallet'}
+        initialRouteName={accounts.length === 0 ? 'AddKey' : 'Home'}
         screenOptions={{
           headerStatusBarHeight: statusBarHeight,
           headerStyle: {backgroundColor: colors.background},
@@ -97,8 +95,7 @@ export default function RootNavigator() {
           headerShadowVisible: false,
           cardStyle: {backgroundColor: colors.background},
         }}>
-        <Stack.Screen name="Wallet" component={WalletScreen} options={{headerShown: false}} />
-        <Stack.Screen name="Browser" component={BrowserScreen} options={{headerShown: false}} />
+        <Stack.Screen name="Home" component={HomeScreen} options={{headerShown: false}} />
         <Stack.Screen name="Import" component={ImportScreen} options={{title: 'Import accounts'}} />
         <Stack.Screen name="Export" component={ExportScreen} options={{title: 'Export'}} />
         <Stack.Screen name="Scan" component={ScanScreen} options={{title: 'Scan QR code'}} />

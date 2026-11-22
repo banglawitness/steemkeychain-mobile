@@ -1,5 +1,6 @@
 import React, {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {AppState} from 'react-native';
+import {runAutomaticTasks} from '../automation/tasks';
 import {parseKeychainExport} from '../crypto/keychainExport';
 import {clearFailures, formatWait, lockoutRemaining, readAutoLock, registerFailure} from '../storage/security';
 import {
@@ -36,6 +37,8 @@ type VaultContextValue = {
   forgetAccount: (name: string) => Promise<void>;
   selectAccount: (name: string) => Promise<void>;
   setBiometric: (enabled: boolean) => Promise<void>;
+  checkPin: (pin: string) => Promise<void>;
+  changePin: (oldPin: string, newPin: string) => Promise<void>;
   wipe: () => Promise<void>;
 };
 
@@ -49,8 +52,19 @@ export function VaultProvider({children}: {children: React.ReactNode}) {
   const [accounts, setAccounts] = useState<StoredAccount[]>([]);
   const [activeName, setActiveName] = useState<string | null>(null);
 
+  const accountsRef = useRef(accounts);
+  accountsRef.current = accounts;
   const unlockedRef = useRef(false);
   unlockedRef.current = unlocked;
+
+  useEffect(() => {
+    if (!unlocked) return;
+    runAutomaticTasks(accountsRef.current).catch(() => undefined);
+    const sub = AppState.addEventListener('change', next => {
+      if (next === 'active') runAutomaticTasks(accountsRef.current).catch(() => undefined);
+    });
+    return () => sub.remove();
+  }, [unlocked]);
 
   useEffect(() => {
     hasPin()
@@ -198,6 +212,25 @@ export function VaultProvider({children}: {children: React.ReactNode}) {
         } else {
           await disableBiometric();
         }
+      },
+      checkPin: async typed => {
+        if (!pin || typed !== pin) throw new Error('That PIN is not the current one.');
+      },
+      changePin: async (oldPin, newPin) => {
+        if (!pin) throw new Error('Unlock the wallet first.');
+        if (oldPin !== pin) throw new Error('That PIN is not the current one.');
+        if (!/^\d{4}$/.test(newPin)) throw new Error('Use a 4-digit PIN.');
+        if (newPin === oldPin) throw new Error('Choose a different PIN.');
+        await saveAccounts(accounts, newPin);
+        if (await biometricEnabled()) {
+          try {
+            await saveBiometricPin(newPin);
+          } catch {
+            await saveAccounts(accounts, oldPin);
+            throw new Error('Fingerprint was not updated, so the PIN stayed the same.');
+          }
+        }
+        setPin(newPin);
       },
       wipe: async () => {
         await wipeDevice();

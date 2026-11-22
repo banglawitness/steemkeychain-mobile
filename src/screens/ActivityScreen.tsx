@@ -41,7 +41,7 @@ function makeStyles(c: Palette) {
   content: {padding: 14, paddingBottom: 20},
   lead: {color: c.muted, lineHeight: 20, marginBottom: 14},
   empty: {color: c.muted, lineHeight: 20},
-  card: {backgroundColor: c.card, borderRadius: 12, padding: 10, marginBottom: 6},
+  card: {backgroundColor: c.card, borderRadius: 8, padding: 10, marginBottom: 6},
   kind: {color: c.accent, fontSize: 12, fontWeight: '700', textTransform: 'uppercase'},
   text: {color: c.text, marginTop: 4, lineHeight: 20},
   time: {color: c.muted, marginTop: 6, fontSize: 12},

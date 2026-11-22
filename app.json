@@ -3,7 +3,7 @@
     "name": "Steem Keychain",
     "slug": "steem-keychain",
     "owner": "steem-keychains-team",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
@@ -18,7 +18,7 @@
     },
     "android": {
       "package": "com.steemkeychain.mobile",
-      "versionCode": 10,
+      "versionCode": 12,
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO"
@@ -48,8 +48,7 @@
       "permissions": [
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT",
-        "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.CAMERA"
       ]
     },
     "plugins": [
@@ -60,7 +59,8 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Steem Keychain uses the camera to scan account and transaction QR codes."
+          "cameraPermission": "Steem Keychain uses the camera to scan account and transaction QR codes.",
+          "recordAudioAndroid": false
         }
       ],
       "expo-status-bar",

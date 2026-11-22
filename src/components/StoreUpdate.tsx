@@ -115,6 +115,6 @@ const styles = StyleSheet.create({
   },
   title: {fontSize: 22, fontWeight: '700', marginBottom: 10, textAlign: 'center'},
   body: {fontSize: 15, lineHeight: 22, textAlign: 'center', marginBottom: 22},
-  button: {borderRadius: 14, paddingVertical: 14, paddingHorizontal: 28},
+  button: {borderRadius: 8, paddingVertical: 14, paddingHorizontal: 28},
   buttonText: {fontSize: 16, fontWeight: '700'},
 });
