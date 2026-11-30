@@ -8,7 +8,7 @@ import AccountAvatar from '../components/AccountAvatar';
 import ConfirmSheet from '../components/ConfirmSheet';
 import PinPad from '../components/PinPad';
 import {APP_VERSION} from '../config';
-import {AutoChoice, readAutoTasks, writeAutoTask} from '../storage/autoTasks';
+import {AutoChoice, ranToday, readAutoTasks, writeAutoTask} from '../storage/autoTasks';
 import {readAutoLock, writeAutoLock} from '../storage/security';
 import {biometricEnabled} from '../storage/vault';
 import {addCustomRpc, customRpcs, measureRpc, rpcChoices, savedRpc, selectRpc} from '../steem/rpc';
@@ -389,7 +389,7 @@ function TasksPage() {
           <Text style={styles.label}>Operations</Text>
           <TaskRow
             title="Claim rewards"
-            note={!account.keys.posting ? 'Needs a posting key.' : choice.rewardDone ? 'Already claimed once. Turn off and on to run it again.' : 'Claims once. It does not run again each time you open the app.'}
+            note={!account.keys.posting ? 'Needs a posting key.' : ranToday(choice.rewardDay) ? 'Already claimed today. It runs again tomorrow.' : 'Claims once a day, the next time you open the app.'}
             checked={choice.reward && Boolean(account.keys.posting)}
             disabled={!account.keys.posting}
             onPress={() => { if (account.keys.posting) toggle('reward'); }}
@@ -397,7 +397,7 @@ function TasksPage() {
           <View style={styles.hairline} />
           <TaskRow
             title="Claim accounts"
-            note={!account.keys.active ? 'Needs an active key.' : choice.claimDone ? 'Already claimed once. Turn off and on to run it again.' : 'Uses 70% of RC once, and claims as many account tokens as that pays for.'}
+            note={!account.keys.active ? 'Needs an active key.' : ranToday(choice.claimDay) ? 'Already claimed today. It runs again tomorrow.' : 'Once a day, uses 70% of RC and claims as many account tokens as that pays for.'}
             checked={choice.claimAccount && Boolean(account.keys.active)}
             disabled={!account.keys.active}
             onPress={() => { if (account.keys.active) toggle('claimAccount'); }}

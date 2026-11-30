@@ -259,10 +259,13 @@ export async function loadBalances(username: string): Promise<Balances> {
   ]);
   const remainingRaw = (Number(account.to_withdraw) - Number(account.withdrawn)) / 1e6;
   const poweringDown = remainingRaw > 0 ? vestsToSp(remainingRaw, props).toFixed(3) : '0.000';
+  const sp = vestsToSp(account.vesting_shares, props);
+  const delegatedSp = vestsToSp(account.delegated_vesting_shares || '0', props);
   return {
     steem: quantity(account.balance).toFixed(3),
     sbd: quantity(account.sbd_balance).toFixed(3),
-    sp: vestsToSp(account.vesting_shares, props).toFixed(3),
+    sp: sp.toFixed(3),
+    delegatedSp: delegatedSp.toFixed(3),
     savingsSteem: quantity(account.savings_balance).toFixed(3),
     savingsSbd: quantity(account.savings_sbd_balance).toFixed(3),
     rewardSteem: quantity(account.reward_steem_balance).toFixed(3),

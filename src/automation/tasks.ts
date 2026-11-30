@@ -1,6 +1,6 @@
 import {broadcastOperations} from '../browser/requests';
 import {claimAccountCount, loadBalances, quantity} from '../steem/client';
-import {markAutoTaskDone, readAutoTasks} from '../storage/autoTasks';
+import {localDay, markAutoTaskDone, ranToday, readAutoTasks} from '../storage/autoTasks';
 import {StoredAccount} from '../types';
 
 const started = new Set<string>();
@@ -14,8 +14,8 @@ export async function runAutomaticTasks(accounts: StoredAccount[]) {
     for (const account of accounts) {
       const choice = prefs[account.name];
       if (!choice) continue;
-      const rewardKey = `reward:${account.name}`;
-      if (choice.reward && !choice.rewardDone && account.keys.posting && !started.has(rewardKey)) {
+      const rewardKey = `reward:${account.name}:${localDay()}`;
+      if (choice.reward && !ranToday(choice.rewardDay) && account.keys.posting && !started.has(rewardKey)) {
         started.add(rewardKey);
         try {
           const balances = await loadBalances(account.name);
@@ -35,15 +35,15 @@ export async function runAutomaticTasks(accounts: StoredAccount[]) {
                 },
               ]]);
             } catch {
-              /* Recorded already, so the next open does not claim again. */
+              /* Recorded for today, so another open today does not claim again. */
             }
           }
         } catch {
           started.delete(rewardKey);
         }
       }
-      const accountKey = `account:${account.name}`;
-      if (choice.claimAccount && !choice.claimDone && account.keys.active && !started.has(accountKey)) {
+      const accountKey = `account:${account.name}:${localDay()}`;
+      if (choice.claimAccount && !ranToday(choice.claimDay) && account.keys.active && !started.has(accountKey)) {
         started.add(accountKey);
         let marked = false;
         try {

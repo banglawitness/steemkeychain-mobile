@@ -5,16 +5,32 @@ const KEY = 'steem.auto.tasks';
 export type AutoChoice = {
   reward: boolean;
   claimAccount: boolean;
-  rewardDone?: boolean;
-  claimDone?: boolean;
+  rewardDay?: string;
+  claimDay?: string;
 };
+
+export function localDay(date = new Date()) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function ranToday(day?: string) {
+  return day === localDay();
+}
 
 export async function readAutoTasks(): Promise<Record<string, AutoChoice>> {
   const raw = await AsyncStorage.getItem(KEY);
   if (!raw) return {};
   try {
     const parsed = JSON.parse(raw) as Record<string, AutoChoice>;
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    if (!parsed || typeof parsed !== 'object') return {};
+    return Object.fromEntries(Object.entries(parsed).map(([name, choice]) => [name, {
+      reward: Boolean(choice?.reward),
+      claimAccount: Boolean(choice?.claimAccount),
+      rewardDay: typeof choice?.rewardDay === 'string' ? choice.rewardDay : undefined,
+      claimDay: typeof choice?.claimDay === 'string' ? choice.claimDay : undefined,
+    }]));
   } catch {
     return {};
   }
@@ -29,8 +45,8 @@ export async function writeAutoTask(name: string, choice: AutoChoice): Promise<v
     all[name] = {
       reward: choice.reward,
       claimAccount: choice.claimAccount,
-      rewardDone: choice.reward ? Boolean(previous?.reward && previous.rewardDone) : false,
-      claimDone: choice.claimAccount ? Boolean(previous?.claimAccount && previous.claimDone) : false,
+      rewardDay: choice.reward && previous?.reward ? previous.rewardDay : undefined,
+      claimDay: choice.claimAccount && previous?.claimAccount ? previous.claimDay : undefined,
     };
   }
   await AsyncStorage.setItem(KEY, JSON.stringify(all));
@@ -40,8 +56,9 @@ export async function markAutoTaskDone(name: string, key: 'reward' | 'claimAccou
   const all = await readAutoTasks();
   const current = all[name];
   if (!current) return;
-  if (key === 'reward') current.rewardDone = true;
-  else current.claimDone = true;
+  const day = localDay();
+  if (key === 'reward') current.rewardDay = day;
+  else current.claimDay = day;
   all[name] = current;
   await AsyncStorage.setItem(KEY, JSON.stringify(all));
 }

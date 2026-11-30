@@ -182,7 +182,7 @@ export default function OperationScreen() {
     setSavedOpen(false);
   };
 
-  const available = availableBalance(kind, currency, savingsMode, balances);
+  const available = availableBalance(kind, currency, savingsMode, balances, outgoing, to);
   const availableLabel = availableUnit(kind, currency, savingsMode);
   const parsed = Number(amount);
   const allowsZero = kind === 'powerDown' || kind === 'delegate';
@@ -736,14 +736,20 @@ function availableUnit(kind: Kind, currency: 'STEEM' | 'SBD', savingsMode: 'depo
   return currency;
 }
 
-function availableBalance(kind: Kind, currency: 'STEEM' | 'SBD', savingsMode: 'deposit' | 'withdraw', balances: Balances | null) {
+function availableBalance(kind: Kind, currency: 'STEEM' | 'SBD', savingsMode: 'deposit' | 'withdraw', balances: Balances | null, outgoing: DelegationRow[] = [], to = '') {
   if (!balances) return null;
   if (kind === 'transfer' || kind === 'powerUp' || (kind === 'savings' && savingsMode === 'deposit')) {
     return currency === 'SBD' && kind !== 'powerUp' ? balances.sbd : balances.steem;
   }
   if (kind === 'savings' && savingsMode === 'withdraw') return currency === 'SBD' ? balances.savingsSbd : balances.savingsSteem;
   if (kind === 'convert') return balances.sbd;
-  if (kind === 'powerDown' || kind === 'delegate') return balances.sp;
+  if (kind === 'delegate' || kind === 'powerDown') {
+    const free = Math.max(0, Number(balances.sp) - Number(balances.delegatedSp));
+    if (kind === 'powerDown') return free.toFixed(3);
+    const name = to.trim().replace(/^@/, '').toLowerCase();
+    const current = outgoing.find(row => row.account.toLowerCase() === name);
+    return (free + (current ? Number(current.sp) : 0)).toFixed(3);
+  }
   return null;
 }
 

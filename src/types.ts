@@ -16,6 +16,7 @@ export type Balances = {
   steem: string;
   sbd: string;
   sp: string;
+  delegatedSp: string;
   savingsSteem: string;
   savingsSbd: string;
   rewardSteem: string;
